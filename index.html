@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Find Your Soul Tie | Pinnagryph Quiz</title>
+    <meta name="description" content="Discover your ideal Pinnagryph companion in the world of Vaeloris. A compatibility quiz from The Bonded Path.">
+    
+    <!-- Open Graph / Social -->
+    <meta property="og:title" content="Find Your Soul Tie | Pinnagryph Quiz">
+    <meta property="og:description" content="Discover your ideal Pinnagryph companion in the world of Vaeloris.">
+    <meta property="og:type" content="website">
+    
+    <!-- Favicon -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐾</text></svg>">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- React -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <style>
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+        
+        /* Smooth animations */
+        * {
+            scroll-behavior: smooth;
+        }
+        
+        body {
+            background: #020617;
+            min-height: 100vh;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const PinnagryphQuiz = () => {
+            const [currentQuestion, setCurrentQuestion] = useState(0);
+            const [answers, setAnswers] = useState({});
+            const [phase, setPhase] = useState('intro');
+            const [phase1Result, setPhase1Result] = useState(null);
+            const [finalResult, setFinalResult] = useState(null);
+            const [fadeIn, setFadeIn] = useState(true);
+
+            // Phase 1: Soul Tie Formation (10 questions)
+            const phase1Questions = [
+                {
+                    id: 'crisis_leadership',
+                    question: "Your caravan is stranded in a Skyspine pass as a storm rolls in. Supplies are limited, tensions rising. You find yourself...",
+                    subtitle: "How you face crisis reveals your nature",
+                    options: [
+                        { text: "Taking command immediately—organizing shelter, rationing supplies, assigning tasks. Someone must lead.", value: { temperament: 'alpha', family: null }, icon: '⚔️' },
+                        { text: "Assessing the situation calmly, then adapting your approach based on what's needed most.", value: { temperament: 'beta', family: null }, icon: '⚖️' },
+                        { text: "Moving among the frightened, offering comfort, keeping spirits steady. Panic kills faster than cold.", value: { temperament: 'omega', family: null }, icon: '💫' }
+                    ]
+                },
+                {
+                    id: 'pack_dispute',
+                    question: "At a riverside trading post, you witness two Pinnagryphs in a territorial dispute—ruffs raised, fangs bared. Their bonded humans look uncertain. You...",
+                    subtitle: "Pack dynamics reveal truth",
+                    options: [
+                        { text: "Step forward with authority. You project calm dominance—sometimes disputes need an outside presence to break the tension.", value: { temperament: 'alpha', family: null }, icon: '🛡️' },
+                        { text: "Observe carefully, ready to help if needed, but trusting the bonded pairs to work through it. Interference can make things worse.", value: { temperament: 'beta', family: null }, icon: '👁️' },
+                        { text: "Focus on the more submissive Pinnagryph, offering a calming presence. De-escalation starts with the one most willing to back down.", value: { temperament: 'omega', family: null }, icon: '🕊️' }
+                    ]
+                },
+                {
+                    id: 'ceremony_eve',
+                    question: "The night before your bonding ceremony. Candidates gather in the hall, some laughing nervously, others sitting alone. You spend the evening...",
+                    subtitle: "The bond sees how you connect",
+                    options: [
+                        { text: "At the center of things—telling stories, drawing others in. If tomorrow changes everything, tonight should be memorable.", value: { temperament: 'alpha', family: null }, icon: '🌟' },
+                        { text: "Moving between groups comfortably, checking in with nervous candidates, sharing quiet moments and loud ones alike.", value: { temperament: 'beta', family: null }, icon: '🦋' },
+                        { text: "In deep conversation with one or two others, or sitting quietly with your thoughts. The bond deserves reflection.", value: { temperament: 'omega', family: null }, icon: '🌙' }
+                    ]
+                },
+                {
+                    id: 'water_arrival',
+                    question: "After days of dusty travel, your party reaches a deep glacial lake at dusk. The water is crystal clear and freezing cold. Your first instinct is to...",
+                    subtitle: "Water is their door—and perhaps yours",
+                    options: [
+                        { text: "Dive in without hesitation. The cold is alive, electric—you feel most yourself when water closes over your head.", value: { temperament: null, family: 'pinnaguar' }, icon: '🌊' },
+                        { text: "Wade in gradually, savoring the transition. You're comfortable in water, but you appreciate solid ground too.", value: { temperament: null, family: 'pinnapard' }, icon: '🏞️' },
+                        { text: "Appreciate its beauty from the shore while you find a good campsite. Water is essential, but you prefer to stay dry.", value: { temperament: null, family: 'pinnapuma' }, icon: '🏕️' }
+                    ]
+                },
+                {
+                    id: 'pinnagryph_work',
+                    question: "At a working stable, you watch bonded pairs at their tasks. Which partnership draws your eye?",
+                    subtitle: "What you admire, you may become",
+                    options: [
+                        { text: "The massive tiger-striped mount carrying impossible loads up a cliff path, muscles rippling, utterly sure-footed.", value: { temperament: null, family: 'pinnatigris' }, icon: '🐅' },
+                        { text: "The sleek spotted pair racing across the flats—a blur of gold and speed, carrying urgent messages between oases.", value: { temperament: null, family: 'pinnacheetah' }, icon: '💨' },
+                        { text: "The patient rosette-dappled hunter, motionless at the water's edge for an hour before an explosive, perfect strike.", value: { temperament: null, family: 'pinnapard' }, icon: '🎯' },
+                        { text: "The golden-maned pair leading a caravan—commanding, regal, every other mount falling naturally into formation behind them.", value: { temperament: null, family: 'pinnaleo' }, icon: '👑' },
+                        { text: "The powerful dark shape patrolling the river, sliding through water like a shadow, capable of taking prey twice its size.", value: { temperament: null, family: 'pinnaguar' }, icon: '🖤' }
+                    ]
+                },
+                {
+                    id: 'terrain_dreams',
+                    question: "When you dream of your life after bonding, the landscape around you is...",
+                    subtitle: "The land shapes both rider and mount",
+                    options: [
+                        { text: "Snow-capped peaks reflected in glacial lakes, eagles crying overhead, the world spread below you.", value: { temperament: null, family: 'pinnapard', realm: 'cold' }, icon: '🏔️' },
+                        { text: "Emerald canopy and blackwater rivers, the air thick and alive, water everywhere you turn.", value: { temperament: null, family: 'pinnaguar', realm: 'humid' }, icon: '🌿' },
+                        { text: "Golden dunes and hidden oases, endless stars at night, the horizon stretching forever.", value: { temperament: null, family: 'pinnacheetah', realm: 'arid' }, icon: '🏜️' },
+                        { text: "Dramatic sea cliffs where wind and wave meet stone, salt on your lips, the edge between worlds.", value: { temperament: null, family: 'pinnaleo', realm: 'coastal' }, icon: '🌊' },
+                        { text: "Bustling delta channels where lanterns gleam on the water, the hum of trade and life all around.", value: { temperament: null, family: 'pinnatigris', realm: 'temperate' }, icon: '🏮' },
+                        { text: "Ice-carved fjords under aurora light, fire and frost in eternal balance, the Long Dark and the Brightwater.", value: { temperament: null, family: 'pinnapard', realm: 'cold' }, icon: '❄️' }
+                    ]
+                },
+                {
+                    id: 'bond_purpose',
+                    question: "A Warden asks why you seek the bond. After a long pause, you answer honestly...",
+                    subtitle: "Purpose shapes the partnership",
+                    options: [
+                        { text: "\"To protect. There are people who need guarding, threats that need facing. I want a partner who can stand beside me in the worst moments.\"", value: { temperament: 'alpha', family: 'pinnatigris' }, icon: '🛡️' },
+                        { text: "\"To work. I need a partner for the life I live—travel, trade, daily tasks. Someone reliable who can adapt to whatever comes.\"", value: { temperament: 'beta', family: 'pinnapuma' }, icon: '🎒' },
+                        { text: "\"To connect. I've always felt something missing. I want the bond itself—the knowing, the presence, the being truly understood.\"", value: { temperament: 'omega', family: 'pinnapard' }, icon: '💞' },
+                        { text: "\"To explore. There are places I need to reach, messages to carry, distances to cross. I want a partner built for the long road.\"", value: { temperament: 'beta', family: 'pinnacheetah' }, icon: '🧭' },
+                        { text: "\"To lead. My work requires presence, ceremony, the ability to command respect. I need a partner who embodies that.\"", value: { temperament: 'alpha', family: 'pinnaleo' }, icon: '👑' }
+                    ]
+                },
+                {
+                    id: 'danger_response',
+                    question: "Traveling alone, you hear the unmistakable growl of a wild Pinnagryph from the underbrush. You haven't seen it yet. You...",
+                    subtitle: "Instinct cannot lie",
+                    options: [
+                        { text: "Stand tall, make yourself large, and speak in a calm, commanding voice. You will not be prey.", value: { temperament: 'alpha', family: null }, icon: '🦁' },
+                        { text: "Freeze, assess, then move slowly and deliberately toward better ground. Survival is about smart choices, not bravado.", value: { temperament: 'beta', family: null }, icon: '🧠' },
+                        { text: "Go still and quiet, making yourself non-threatening. Most creatures don't want conflict—give it a way to leave peacefully.", value: { temperament: 'omega', family: null }, icon: '🤫' }
+                    ]
+                },
+                {
+                    id: 'pack_role',
+                    question: "If you were a Pinnagryph in a wild pack, you sense you would be...",
+                    subtitle: "The soul knows its shape",
+                    options: [
+                        { text: "Near the front—making decisions, protecting territory, the one others look to when danger comes.", value: { temperament: 'alpha', family: null }, icon: '⚔️' },
+                        { text: "In the working core—hunting, patrolling, raising cubs, doing whatever the pack needs on any given day.", value: { temperament: 'beta', family: null }, icon: '🐾' },
+                        { text: "The one who smooths tensions, tends the young, notices when someone is struggling. The heart that keeps the pack whole.", value: { temperament: 'omega', family: null }, icon: '💗' }
+                    ]
+                },
+                {
+                    id: 'first_sight',
+                    question: "The ceremony begins. Cubs are brought forward—all brown-fuzzed and identical, patterns hidden. As you watch them, you feel drawn to the one who...",
+                    subtitle: "The bond chooses the pair",
+                    options: [
+                        { text: "Pushes to the front, investigating everything boldly, already trying to lead its littermates.", value: { temperament: 'alpha', family: null }, icon: '🌟' },
+                        { text: "Watches everything with alert, curious eyes, approaching each candidate with careful interest before moving on.", value: { temperament: 'beta', family: null }, icon: '👀' },
+                        { text: "Hangs back slightly, but when your eyes meet, you feel something—a warmth, a recognition, a quiet certainty.", value: { temperament: 'omega', family: null }, icon: '✨' }
+                    ]
+                }
+            ];
+
+            // Phase 2 questions generator
+            const getPhase2Questions = (family, temperament) => {
+                const questions = [
+                    {
+                        id: 'home_realm',
+                        question: "In the weeks after bonding, you dream of where you'll build your life together. The land you see most clearly is...",
+                        subtitle: "Home shapes the coat",
+                        options: family === 'pinnapard' ? [
+                            { text: "The frozen heights of the Skyspine Range—snow, glacial lakes, thin air, and endless sky.", value: { region: 'skyspine', climate: 'cold' }, icon: '🏔️' },
+                            { text: "The dense, humid forests of the Emerald Basin—green shadows, blackwater rivers, rain pattering on leaves.", value: { region: 'emerald', climate: 'humid' }, icon: '🌿' },
+                            { text: "The tidal channels of Lanternwater Marshes—reeds, waterways, lantern-lit docks, the hum of trade.", value: { region: 'lanternwater', climate: 'temperate' }, icon: '🏮' },
+                            { text: "The sea cliffs of the Glasscoast—salt spray, wind-carved stone, caves where waves echo.", value: { region: 'glasscoast', climate: 'coastal' }, icon: '🌊' },
+                            { text: "The golden sands of the Saffron Wastes—oases, endless dunes, blazing days and cold nights.", value: { region: 'saffron', climate: 'arid' }, icon: '🏜️' },
+                            { text: "The ice-carved Obsidian Fjords—glaciers, volcanic springs, the Long Dark and the Brightwater.", value: { region: 'obsidian', climate: 'extreme_cold' }, icon: '❄️' }
+                        ] : family === 'pinnatigris' ? [
+                            { text: "The warm rivers of the Emerald Basin—jungle heat, teeming waters, explosive life.", value: { region: 'emerald', climate: 'humid' }, icon: '🌿' },
+                            { text: "The tidal marshes of Lanternwater—reeds and channels, striped bodies visible at distance.", value: { region: 'lanternwater', climate: 'temperate' }, icon: '🏮' },
+                            { text: "The frozen coasts of the Obsidian Fjords—ice, dark water, prey that tests your strength.", value: { region: 'obsidian', climate: 'extreme_cold' }, icon: '❄️' },
+                            { text: "The highland forests bordering the Skyspine—cold streams, mountain prey, dappled snow.", value: { region: 'skyspine', climate: 'cold' }, icon: '🏔️' }
+                        ] : family === 'pinnaguar' ? [
+                            { text: "The heart of the Emerald Basin—flooded forests, broad rivers, caimans and capybaras.", value: { region: 'emerald', climate: 'humid' }, icon: '🌿' },
+                            { text: "The great wetlands—Pantanal-like expanses of water and sky, the ultimate aquatic realm.", value: { region: 'emerald_wetland', climate: 'humid' }, icon: '🐊' },
+                            { text: "The darker forest rivers—where the canopy closes overhead and patience is everything.", value: { region: 'emerald_forest', climate: 'humid' }, icon: '🌑' }
+                        ] : family === 'pinnaleo' ? [
+                            { text: "The open savannahs bordering the Saffron Wastes—golden grass, scattered trees, big sky.", value: { region: 'saffron', climate: 'arid' }, icon: '🦁' },
+                            { text: "The wind-carved cliffs of the Glasscoast—salt-resistant coats, dramatic presence on the edge.", value: { region: 'glasscoast', climate: 'coastal' }, icon: '🌊' },
+                            { text: "The cold fjords of the Obsidian coast—darker coats, hearthfire culture, Long Dark endurance.", value: { region: 'obsidian', climate: 'cold' }, icon: '❄️' },
+                            { text: "The dry foothills of the Skyspine—where mountain meets plain, ancient Asiatic territories.", value: { region: 'skyspine', climate: 'temperate' }, icon: '🏔️' }
+                        ] : family === 'pinnacheetah' ? [
+                            { text: "The open Saffron Wastes—endless running room, oasis chains, courier routes stretching to the horizon.", value: { region: 'saffron', climate: 'arid' }, icon: '🏜️' },
+                            { text: "The cliff-running paths of the Glasscoast—speed translated to vertical terrain.", value: { region: 'glasscoast', climate: 'coastal' }, icon: '🌊' },
+                            { text: "The dry savannahs—classic spotted hunters in golden grass.", value: { region: 'savannah', climate: 'arid' }, icon: '🌾' }
+                        ] : [
+                            { text: "The Skyspine Range—tawny-brown coat, mountain prey, adaptable and practical.", value: { region: 'skyspine', climate: 'cold' }, icon: '🏔️' },
+                            { text: "The Saffron Wastes—sandy coat, heat-adapted, desert endurance.", value: { region: 'saffron', climate: 'arid' }, icon: '🏜️' },
+                            { text: "The subtropical edges of Lanternwater—warm, reddish coat, humid adaptation.", value: { region: 'lanternwater', climate: 'humid' }, icon: '🌴' },
+                            { text: "The cold coasts where Glasscoast meets the Fjords—silver-gray, cold-water capable.", value: { region: 'coastal', climate: 'cold' }, icon: '🌊' }
+                        ]
+                    },
+                    {
+                        id: 'coat_vision',
+                        question: "In a dream, you see your bond-mate fully grown for the first time. The colors you see most clearly are...",
+                        subtitle: "The pattern reveals itself",
+                        options: family === 'pinnapard' ? [
+                            { text: "Gray-white dappled with dark rosettes—like snow shadows on stone.", value: { coat: 'snow' }, icon: '🤍' },
+                            { text: "Pure white, rosettes barely visible—ghostly, ethereal, ice-touched.", value: { coat: 'arctic' }, icon: '❄️' },
+                            { text: "Dark gray with bold black rosettes—storm-colored, dramatic.", value: { coat: 'storm' }, icon: '🌩️' },
+                            { text: "Tan-gray with soft, flowing cloud-shapes—smoke and shadow.", value: { coat: 'clouded' }, icon: '☁️' },
+                            { text: "Tawny gold with dense rosettes—sun-warmed, savannah-touched.", value: { coat: 'african' }, icon: '🌅' },
+                            { text: "Pale gold with small rosettes—sand-colored, desert-faded.", value: { coat: 'arabian' }, icon: '🏜️' },
+                            { text: "Muddy brown-gray, broken rosettes—marsh-born, water-adapted.", value: { coat: 'marsh' }, icon: '🌿' },
+                            { text: "A startling pink-cream tint—rare, beautiful, unmistakable.", value: { coat: 'strawberry' }, icon: '🍓' }
+                        ] : family === 'pinnatigris' ? [
+                            { text: "Bright orange with bold black stripes—the classic, unmistakable pattern.", value: { coat: 'bengal' }, icon: '🐅' },
+                            { text: "Pale orange with brown stripes, thick winter coat—cold-adapted, powerful.", value: { coat: 'siberian' }, icon: '❄️' },
+                            { text: "Muted orange-tan with vertical stripes—marsh-adapted, visible at distance.", value: { coat: 'reedstripe' }, icon: '🌾' },
+                            { text: "Deep orange with dense, thin stripes—forest-dark, jungle-born.", value: { coat: 'sumatran' }, icon: '🌿' },
+                            { text: "White with dark stripes—stunning, rare, unmistakable anywhere.", value: { coat: 'white' }, icon: '🤍' },
+                            { text: "Pale gold with faint reddish stripes—the golden tabby, fire-touched.", value: { coat: 'golden' }, icon: '✨' }
+                        ] : family === 'pinnaguar' ? [
+                            { text: "Rich gold with large rosettes, each with a central spot—classic, powerful.", value: { coat: 'amazonian' }, icon: '🟡' },
+                            { text: "Deep gold, massive build, the largest of the water-hunters.", value: { coat: 'pantanal' }, icon: '💪' },
+                            { text: "Jet black, rosettes visible only in certain light—shadow-born, mysterious.", value: { coat: 'melanistic' }, icon: '🖤' }
+                        ] : family === 'pinnaleo' ? [
+                            { text: "Rich tawny gold, regal and sun-warmed—the classic lion-pattern.", value: { coat: 'african' }, icon: '🦁' },
+                            { text: "Weather-beaten tawny, salt-resistant—coastal, wind-tested.", value: { coat: 'windscar' }, icon: '🌊' },
+                            { text: "Darker tawny with thick insulating fur—cold-adapted, fjord-born.", value: { coat: 'fjord' }, icon: '❄️' },
+                            { text: "Cream to white, impossibly rare—sacred, ceremonial, ethereal.", value: { coat: 'white' }, icon: '🤍' },
+                            { text: "Slightly paler tawny—the endangered Asiatic line, precious.", value: { coat: 'asiatic' }, icon: '🌄' }
+                        ] : family === 'pinnacheetah' ? [
+                            { text: "Pale gold with clear black spots—the oasis runner, desert-born.", value: { coat: 'oasis' }, icon: '🏜️' },
+                            { text: "Tan with large, merged spots—the King pattern, rare and bold.", value: { coat: 'king' }, icon: '👑' },
+                            { text: "Pale tan with sharp spots—glass-colored, coast-adapted.", value: { coat: 'glass' }, icon: '🌊' }
+                        ] : [
+                            { text: "Tawny brown, solid and practical—the mountain standard.", value: { coat: 'mountain' }, icon: '🏔️' },
+                            { text: "Sandy tan, heat-adapted—the dune walker.", value: { coat: 'dune' }, icon: '🏜️' },
+                            { text: "Warm tan with reddish tint—the Florida-type, subtropical.", value: { coat: 'florida' }, icon: '🌴' },
+                            { text: "Silver-gray, cold-touched—the Patagonian, frost-edged.", value: { coat: 'patagonian' }, icon: '❄️' }
+                        ]
+                    },
+                    {
+                        id: 'feather_vision',
+                        question: "The ruff around their neck catches the light. The feathers are...",
+                        subtitle: "Plumage speaks before words",
+                        options: [
+                            { text: "Soft, flowing, curved at the tips—elegant as a swan's wing, white or gray.", value: { feathers: 'swan' }, icon: '🦢' },
+                            { text: "Broad, layered, earth-toned—powerful as an eagle's mantle.", value: { feathers: 'eagle' }, icon: '🦅' },
+                            { text: "Streamlined, banded, compact—a hawk's practical efficiency.", value: { feathers: 'hawk' }, icon: '🪶' },
+                            { text: "Soft, rounded edges, muted colors—an owl's silent wisdom.", value: { feathers: 'owl' }, icon: '🦉' },
+                            { text: "Iridescent, elaborate, eye-catching—a peacock's ceremonial glory.", value: { feathers: 'peacock' }, icon: '🦚' },
+                            { text: "Long, hair-like, sparse—an emu's heat-dissipating adaptation.", value: { feathers: 'emu' }, icon: '🔥' }
+                        ]
+                    },
+                    {
+                        id: 'eye_color',
+                        question: "Their eyes open fully and meet yours. The color that looks back at you is...",
+                        subtitle: "The windows of the soul",
+                        options: [
+                            { text: "Amber or gold—warm, sun-touched, the most common and beloved.", value: { eyes: 'amber' }, icon: '🟡' },
+                            { text: "Deep green—forest-shadowed, Basin-born, mysterious.", value: { eyes: 'green' }, icon: '💚' },
+                            { text: "Piercing blue—ice-touched, mountain-cold, striking.", value: { eyes: 'blue' }, icon: '💙' },
+                            { text: "Warm copper or brown—earth-toned, steady, reliable.", value: { eyes: 'copper' }, icon: '🟤' },
+                            { text: "Pale gray—storm-colored, rare, unsettling to some.", value: { eyes: 'gray' }, icon: '🩶' },
+                            { text: "Ice blue, nearly white—arctic, ethereal, unforgettable.", value: { eyes: 'ice_blue' }, icon: '🔷' }
+                        ]
+                    },
+                    {
+                        id: 'size_sense',
+                        question: "Standing beside your bond-mate, you sense their adult size will be...",
+                        subtitle: "Presence takes many forms",
+                        options: temperament === 'alpha' ? [
+                            { text: "Massive—among the largest of their kind. When they enter a space, everyone knows.", value: { size: 'alpha_large' }, icon: '🦣' },
+                            { text: "Large and powerful, but not the absolute largest. Presence comes from bearing, not just size.", value: { size: 'alpha_standard' }, icon: '💪' }
+                        ] : temperament === 'omega' ? [
+                            { text: "Smaller and more delicate—compact, graceful, easy to be close to.", value: { size: 'omega_small' }, icon: '🌸' },
+                            { text: "On the smaller side, but still substantial. Gentle doesn't mean fragile.", value: { size: 'omega_standard' }, icon: '🌿' }
+                        ] : [
+                            { text: "Solidly average—the reliable middle, neither imposing nor delicate.", value: { size: 'beta_standard' }, icon: '⚖️' },
+                            { text: "Versatile build—athletic, capable, built for work rather than show.", value: { size: 'beta_athletic' }, icon: '🏃' }
+                        ]
+                    },
+                    {
+                        id: 'special_markings',
+                        question: "In firelight, you notice something unusual about their markings. Do you see...",
+                        subtitle: "Some bonds are marked by rarity",
+                        options: [
+                            { text: "Nothing unusual—their pattern is beautiful in its normalcy, perfect as it is.", value: { special: 'none' }, icon: '✨' },
+                            { text: "A darkness beneath the pattern—black fur with ghost markings visible only in certain light.", value: { special: 'melanistic' }, icon: '🖤' },
+                            { text: "An ethereal paleness—white or cream coat, pattern faded to whispers, otherworldly.", value: { special: 'leucistic' }, icon: '🤍' },
+                            { text: "Swirling, flowing lines—marbled patterns unlike any standard breed.", value: { special: 'marbled' }, icon: '🌀' }
+                        ]
+                    },
+                    {
+                        id: 'practical_needs',
+                        question: "Thinking about your life together, the practical capability you need most is...",
+                        subtitle: "The bond must serve life",
+                        options: [
+                            { text: "Cold endurance—I need a partner who thrives in ice and snow, who laughs at the Long Dark.", value: { adaptation: 'cold' }, icon: '❄️' },
+                            { text: "Water mastery—I need a partner who swims like they were born to it, who hunts in the deep.", value: { adaptation: 'aquatic' }, icon: '🌊' },
+                            { text: "Heat tolerance—I need a partner who doesn't wilt under the Scorch, who finds water in the waste.", value: { adaptation: 'heat' }, icon: '☀️' },
+                            { text: "Versatility—I need a partner who can handle whatever comes, who adapts rather than specializes.", value: { adaptation: 'versatile' }, icon: '🔄' },
+                            { text: "Speed—I need a partner who can outrun anything, who covers ground like the wind.", value: { adaptation: 'speed' }, icon: '💨' },
+                            { text: "Strength—I need a partner who can carry heavy loads, who doesn't tire on long hauls.", value: { adaptation: 'strength' }, icon: '💪' }
+                        ]
+                    },
+                    {
+                        id: 'attention_comfort',
+                        question: "When you imagine walking through a crowded market with your bond-mate, you hope...",
+                        subtitle: "Rarity brings attention",
+                        options: [
+                            { text: "People notice us, but only as another bonded pair. I want to blend in, belong.", value: { attention: 'blend' }, icon: '👥' },
+                            { text: "Some heads turn—my partner is striking, and I'm proud of that. But we're not a spectacle.", value: { attention: 'moderate' }, icon: '👀' },
+                            { text: "We draw eyes. My bond-mate is unusual, rare, beautiful—let them look.", value: { attention: 'high' }, icon: '✨' },
+                            { text: "I want to avoid crowds entirely. My partner and I belong in wild places, not markets.", value: { attention: 'avoid' }, icon: '🏔️' }
+                        ]
+                    },
+                    {
+                        id: 'daily_life',
+                        question: "A typical day with your bond-mate involves...",
+                        subtitle: "Partnership is lived in small moments",
+                        options: [
+                            { text: "Hard work—patrols, transport, protection. We're a working pair, and the work matters.", value: { lifestyle: 'working' }, icon: '🛡️' },
+                            { text: "Travel—new places, long roads, the horizon always calling. We're never still for long.", value: { lifestyle: 'travel' }, icon: '🧭' },
+                            { text: "Routine with purpose—a home base, regular duties, the rhythm of a life well-built.", value: { lifestyle: 'routine' }, icon: '🏠' },
+                            { text: "Connection—less about tasks than about being together, the bond itself the point.", value: { lifestyle: 'companion' }, icon: '💞' },
+                            { text: "Ceremony—important occasions, public duties, the weight of tradition and meaning.", value: { lifestyle: 'ceremonial' }, icon: '👑' }
+                        ]
+                    },
+                    {
+                        id: 'final_knowing',
+                        question: "Close your eyes. In the space behind your thoughts, your bond-mate is there. You know, with absolute certainty, that they are...",
+                        subtitle: "The bond knows",
+                        options: [
+                            { text: "A force—powerful, protective, unwavering. They would face anything for you.", value: { essence: 'protector' }, icon: '⚔️' },
+                            { text: "A partner—capable, steady, ready for whatever life brings. You'll handle it together.", value: { essence: 'partner' }, icon: '🤝' },
+                            { text: "A comfort—gentle, warm, understanding. In their presence, you are never truly alone.", value: { essence: 'comfort' }, icon: '💫' },
+                            { text: "A mystery—there's something rare about them, something that sets them apart. You're honored they chose you.", value: { essence: 'rare' }, icon: '✨' },
+                            { text: "A mirror—somehow, inexplicably, they are exactly what you needed without knowing you needed it.", value: { essence: 'mirror' }, icon: '🪞' }
+                        ]
+                    }
+                ];
+                return questions;
+            };
+
+            // Complete breed database
+            const pinnagryphs = {
+                'snow_pinnapard': {
+                    name: "Snow Pinnapard", family: "Pinnapard (Leopard-Based)", temperament: "Beta-Class",
+                    region: "Skyspine Range", climate: "Cold alpine", rarity: "Common in region",
+                    appearance: "Gray-white coat dappled with dark rosettes that shimmer against pale fur. Rosettes have clear, empty centers—ring-shaped markings like frozen ripples. Soft gray swan-type feathers create an elegant ruff. Blue or gray eyes gleam like glacial ice.",
+                    size: "Males: 6.5-7 ft at shoulder, 350-450 lbs. Females: 5.5-6 ft, 250-320 lbs.",
+                    diet: "Mountain sheep, pikas, marmots, and glacial lake fish. Masters of patient ambush hunting—they can lie motionless for hours in snow.",
+                    thrives: "High mountain environments with glacial lakes and snow-covered peaks. Excels at patrol work, mountain transport, and high-altitude expeditions.",
+                    personality: "Patient and observant. Reliable and adaptable, forgiving of handler mistakes. 'They can lie still longer than the rocks.'"
+                },
+                'arctic_snow_pinnapard': {
+                    name: "Arctic Snow Pinnapard", family: "Pinnapard (Leopard-Based)", temperament: "Beta-Class",
+                    region: "Obsidian Fjords", climate: "Extreme cold", rarity: "Uncommon",
+                    appearance: "Pure white coat with faint, barely-visible rosettes. White swan-type feathers blend seamlessly. Ice blue eyes seem to glow against snow.",
+                    size: "Males: 6.5-7 ft at shoulder, 360-460 lbs. Females: 5.5-6 ft, 260-340 lbs.",
+                    diet: "Arctic fish, seabirds, and marine mammals. Specialized for hunting around ice.",
+                    thrives: "Extreme cold environments, glaciers, and ice fields. Nearly invisible in snow. Excellent for Ice Warden work.",
+                    personality: "Calm and patient, adapted to slow rhythms of the frozen north. Forms deep bonds that provide warmth during the Long Dark."
+                },
+                'storm_snow_pinnapard': {
+                    name: "Storm Snow Pinnapard", family: "Pinnapard (Leopard-Based)", temperament: "Alpha-Class",
+                    region: "Northern Skyspine", climate: "Cold alpine", rarity: "Uncommon",
+                    appearance: "Dark gray coat with bold black rosettes—dramatic coloring like gathering storm clouds. Charcoal eagle-type feathers. Gray or amber eyes.",
+                    size: "Males: 7-7.5 ft at shoulder, 400-500 lbs. Females: 6-6.5 ft, 280-360 lbs.",
+                    diet: "Mountain sheep, large ungulates. Darker coloring provides camouflage in rocky terrain.",
+                    thrives: "Northern mountain ranges where storms are common. Protection and patrol work in harsh terrain.",
+                    personality: "Bold and assertive. Natural leaders who thrive in difficult conditions. 'Storm-touched and storm-hearted.'"
+                },
+                'frost_pinnapard': {
+                    name: "Frost Pinnapard", family: "Pinnapard (Leopard-Based)", temperament: "Beta-Class",
+                    region: "Skyspine / Obsidian Fjords", climate: "Cold", rarity: "Common",
+                    appearance: "Silver-white coat with pale gray rosettes that shimmer like frost crystals. White-gray owl-type feathers. Pale blue eyes.",
+                    size: "Males: 6.5-7 ft at shoulder, 350-450 lbs. Females: 5.5-6 ft, 250-320 lbs.",
+                    diet: "Mountain prey and cold-water fish. Excellent twilight hunters.",
+                    thrives: "Transitional zones between mountains and fjords. Good all-purpose cold-climate companion.",
+                    personality: "Steady and reliable. Popular choice for first-time bonded in cold regions."
+                },
+                'glacier_pinnapard': {
+                    name: "Glacier Pinnapard", family: "Pinnapard (Leopard-Based)", temperament: "Omega-Class",
+                    region: "Extreme cold regions", climate: "Extreme cold", rarity: "Rare",
+                    appearance: "Near-white coat with minimal rosettes. Pure white swan-type feathers. Ice blue eyes. Almost ghostly.",
+                    size: "Males: 6-6.5 ft at shoulder, 300-400 lbs. Females: 5-5.5 ft, 220-280 lbs.",
+                    diet: "Fish and smaller prey. Smaller size means less food needed.",
+                    thrives: "The most extreme cold environments. Ceremonial significance in Fjordborn culture.",
+                    personality: "Gentle and contemplative. Forms exceptionally deep bonds. 'Glacier-hearts feel deepest.'"
+                },
+                'clouded_pinnapard': {
+                    name: "Clouded Pinnapard", family: "Pinnapard (Leopard-Based)", temperament: "Omega-Class",
+                    region: "Emerald Basin", climate: "Humid temperate", rarity: "Common in region",
+                    appearance: "Tan-gray coat with large cloud-shaped blotches. Brown owl-type feathers—soft, perfect for silent movement. Green or hazel eyes.",
+                    size: "Males: 6-6.5 ft at shoulder, 300-400 lbs. Females: 5-5.5 ft, 220-280 lbs.",
+                    diet: "Fish, small mammals, birds. Smaller size allows navigation through dense vegetation.",
+                    thrives: "Dense forest where stealth matters. Excel at therapy work and deep companionship.",
+                    personality: "Gentle and highly attuned to emotional states. Naturally nurturing. Forms exceptionally deep bonds."
+                },
+                'emerald_clouded_pinnapard': {
+                    name: "Emerald Clouded Pinnapard", family: "Pinnapard (Leopard-Based)", temperament: "Beta-Class",
+                    region: "Emerald Basin (deep forest)", climate: "Hot humid", rarity: "Common",
+                    appearance: "Darker tan coat with bold cloud markings. Dark brown owl-type feathers. Bright green eyes that glow in dim light.",
+                    size: "Males: 6.5-7 ft at shoulder, 340-430 lbs. Females: 5.5-6 ft, 250-320 lbs.",
+                    diet: "River fish, forest mammals, waterfowl. Excellent swimmers.",
+                    thrives: "Deep rainforest. Dominant working variety in Basin forest operations.",
+                    personality: "Alert and responsive. Reliable working partners."
+                },
+                'african_pinnapard': {
+                    name: "African Pinnapard", family: "Pinnapard (Leopard-Based)", temperament: "Alpha-Class",
+                    region: "Saffron Wastes", climate: "Hot dry", rarity: "Common in region",
+                    appearance: "Tawny-gold coat with dense rosettes. Tawny hawk-type feathers. Gold or green eyes.",
+                    size: "Males: 7-7.5 ft at shoulder, 380-480 lbs. Females: 6-6.5 ft, 270-350 lbs.",
+                    diet: "Desert antelope, oasis prey. Excellent ambush hunters.",
+                    thrives: "Savannah and semi-arid regions. Popular for caravan protection.",
+                    personality: "Confident and territorial. Natural protectors."
+                },
+                'arabian_pinnapard': {
+                    name: "Arabian Pinnapard", family: "Pinnapard (Leopard-Based)", temperament: "Beta-Class",
+                    region: "Saffron Wastes", climate: "Hot arid", rarity: "Common",
+                    appearance: "Pale golden coat with small rosettes. Sand-colored emu-type feathers. Gold eyes.",
+                    size: "Males: 6.5-7 ft at shoulder, 340-430 lbs. Females: 5.5-6 ft, 240-310 lbs.",
+                    diet: "Desert antelope, oasis fish. Can go longer between meals.",
+                    thrives: "True desert environments. Excellent water efficiency.",
+                    personality: "Patient and enduring. Adapted to desert rhythms."
+                },
+                'persian_pinnapard': {
+                    name: "Persian Pinnapard", family: "Pinnapard (Leopard-Based)", temperament: "Beta-Class",
+                    region: "Skyspine foothills", climate: "Temperate", rarity: "Common",
+                    appearance: "Gray-tan coat with large rosettes. Gray hawk-type feathers. Green or amber eyes.",
+                    size: "Males: 6.5-7 ft at shoulder, 350-450 lbs. Females: 5.5-6 ft, 250-320 lbs.",
+                    diet: "Mountain prey and foothill game.",
+                    thrives: "Mountain foothills. Excellent for trading caravans.",
+                    personality: "Calm and steady. Good-natured and adaptable."
+                },
+                'marsh_pinnapard': {
+                    name: "Marsh Pinnapard", family: "Pinnapard (Leopard-Based)", temperament: "Beta-Class",
+                    region: "Lanternwater Marshes", climate: "Temperate humid", rarity: "Common",
+                    appearance: "Muddy brown-gray coat with broken rosettes. Brown-gray owl-type feathers. Green or hazel eyes.",
+                    size: "Males: 6.5-7 ft at shoulder, 340-430 lbs. Females: 5.5-6 ft, 240-310 lbs.",
+                    diet: "Delta fish, marsh birds, crustaceans.",
+                    thrives: "Wetland environments. Adapted to brackish water.",
+                    personality: "Adaptable and practical. Comfortable in populated regions."
+                },
+                'coastal_pinnapard': {
+                    name: "Coastal Pinnapard", family: "Pinnapard (Leopard-Based)", temperament: "Beta-Class",
+                    region: "Glasscoast", climate: "Maritime", rarity: "Common",
+                    appearance: "Gray-tan coat with tight rosettes. Gray hawk-type feathers. Green or amber eyes.",
+                    size: "Males: 6.5-7 ft at shoulder, 350-440 lbs. Females: 5.5-6 ft, 250-320 lbs.",
+                    diet: "Sea fish, coastal birds, tidal invertebrates.",
+                    thrives: "Rocky coastlines and sea cliffs. Salt-resistant coat.",
+                    personality: "Bold but not reckless. Comfortable with heights."
+                },
+                'strawberry_pinnapard': {
+                    name: "Strawberry Pinnapard", family: "Pinnapard (Leopard-Based)", temperament: "Omega-Class",
+                    region: "Any (rare variant)", climate: "Any", rarity: "Very Rare",
+                    appearance: "Pink-tinted cream coat with faint rosettes. Pale pink-cream swan-type feathers. Blue or green eyes.",
+                    size: "Males: 6-6.5 ft at shoulder, 300-400 lbs. Females: 5-5.5 ft, 220-280 lbs.",
+                    diet: "Standard Pinnapard diet.",
+                    thrives: "Protected environments. Often ceremonial or companion roles.",
+                    personality: "Gentle and sweet-natured. Requires protection from exploitation."
+                },
+                'bengal_pinnatigris': {
+                    name: "Bengal Pinnatigris", family: "Pinnatigris (Tiger-Based)", temperament: "Alpha-Class",
+                    region: "Emerald Basin", climate: "Hot humid", rarity: "Endangered (common domestic)",
+                    appearance: "Bright orange coat with bold black stripes. Russet hawk-type feathers. Gold or amber eyes that burn with inner fire.",
+                    size: "Males: 7-7.5 ft at shoulder, 400-500 lbs. Females: 6-6.5 ft, 280-360 lbs.",
+                    diet: "River fish, jungle deer, waterfowl. Masters of underwater ambush.",
+                    thrives: "Hot, humid rainforest with blackwater rivers. Excel at protection and heavy transport.",
+                    personality: "Assertive and confident. Natural leaders. Best for experienced handlers."
+                },
+                'siberian_pinnatigris': {
+                    name: "Siberian Pinnatigris", family: "Pinnatigris (Tiger-Based)", temperament: "Alpha-Class",
+                    region: "Obsidian Fjords", climate: "Cold maritime", rarity: "Endangered",
+                    appearance: "Pale orange coat with brown stripes, heavy fur. Cream eagle-type feathers. Amber eyes. The largest Pinnatigris.",
+                    size: "Males: 7-7.5 ft at shoulder, 420-520 lbs. Females: 6-6.5 ft, 300-380 lbs.",
+                    diet: "Arctic fish, seabirds, seals.",
+                    thrives: "Cold coastal and glacial environments. Excellent for Ice Warden work.",
+                    personality: "Powerful and confident. Natural protectors."
+                },
+                'reedstripe_pinnatigris': {
+                    name: "Reedstripe Pinnatigris", family: "Pinnatigris (Tiger-Based)", temperament: "Beta-Class",
+                    region: "Lanternwater Marshes", climate: "Temperate humid", rarity: "Common (dominant)",
+                    appearance: "Muted orange-tan coat with vertical stripes. Brown hawk-type feathers. Amber eyes. Stripes visible at distance.",
+                    size: "Males: 6.5-7 ft at shoulder, 350-450 lbs. Females: 5.5-6 ft, 250-320 lbs.",
+                    diet: "Delta fish, marsh birds, crustaceans.",
+                    thrives: "Tidal delta environments. Dominant in ferry and patrol services.",
+                    personality: "Reliable and adaptable. Comfortable with urban environments."
+                },
+                'sumatran_pinnatigris': {
+                    name: "Sumatran Pinnatigris", family: "Pinnatigris (Tiger-Based)", temperament: "Beta-Class",
+                    region: "Emerald Basin", climate: "Hot humid", rarity: "Uncommon",
+                    appearance: "Deep orange coat with dense, thin stripes. Dark hawk-type feathers. Amber eyes. Smaller and compact.",
+                    size: "Males: 6.5-7 ft at shoulder, 340-430 lbs. Females: 5.5-6 ft, 240-310 lbs.",
+                    diet: "Forest prey, fish, small mammals.",
+                    thrives: "Dense tropical forest. Good for agile operations.",
+                    personality: "Quick and responsive. More adaptable than larger varieties."
+                },
+                'white_pinnatigris': {
+                    name: "White Pinnatigris", family: "Pinnatigris (Tiger-Based)", temperament: "Beta-Class",
+                    region: "Any (leucistic)", climate: "Any", rarity: "Rare",
+                    appearance: "White coat with dark stripes. White swan-type feathers. Blue or ice blue eyes.",
+                    size: "Males: 6.5-7 ft at shoulder, 350-450 lbs. Females: 5.5-6 ft, 250-320 lbs.",
+                    diet: "Standard Pinnatigris diet.",
+                    thrives: "Protected environments or snow regions. Often ceremonial.",
+                    personality: "Standard temperament. Require protection due to beauty."
+                },
+                'golden_tabby_pinnatigris': {
+                    name: "Golden Tabby Pinnatigris", family: "Pinnatigris (Tiger-Based)", temperament: "Beta-Class",
+                    region: "Any (color mutation)", climate: "Any", rarity: "Rare",
+                    appearance: "Pale gold coat with faint reddish stripes. Golden parrot-type feathers. Amber or blue eyes.",
+                    size: "Males: 6.5-7 ft at shoulder, 350-450 lbs. Females: 5.5-6 ft, 250-320 lbs.",
+                    diet: "Standard Pinnatigris diet.",
+                    thrives: "Any suitable environment. Often sought for ceremonial roles.",
+                    personality: "Standard temperament. Highly valued for beauty."
+                },
+                'amazonian_pinnaguar': {
+                    name: "Amazonian Pinnaguar", family: "Pinnaguar (Jaguar-Based)", temperament: "Beta-Class",
+                    region: "Emerald Basin", climate: "Hot humid", rarity: "Common (dominant)",
+                    appearance: "Rich golden coat with large rosettes with central spots. Tawny hawk-type feathers. Green or gold eyes. Powerfully built.",
+                    size: "Males: 6.5-7 ft at shoulder, 380-480 lbs. Females: 5.5-6.5 ft, 270-350 lbs.",
+                    diet: "Large fish, caimans, river mammals. Powerful jaws for aquatic prey.",
+                    thrives: "Warm, humid wetlands. The most water-adapted family. Perfect for river work.",
+                    personality: "Balanced and responsive. Forgiving of handler mistakes. 'Built for water combat.'"
+                },
+                'pantanal_pinnaguar': {
+                    name: "Pantanal Pinnaguar", family: "Pinnaguar (Jaguar-Based)", temperament: "Alpha-Class",
+                    region: "Emerald Basin wetlands", climate: "Hot humid", rarity: "Uncommon",
+                    appearance: "Deep gold coat with bold rosettes. Golden eagle-type feathers. Green eyes. The heaviest Pinnaguar.",
+                    size: "Males: 7-7.5 ft at shoulder, 400-500 lbs. Females: 6-6.5 ft, 290-380 lbs.",
+                    diet: "Large aquatic prey including caimans.",
+                    thrives: "Extensive wetlands. Flood Watch specialists. Heavy rescue work.",
+                    personality: "Confident and powerful. Natural leaders in aquatic operations."
+                },
+                'melanistic_pinnaguar': {
+                    name: "Melanistic Pinnaguar", family: "Pinnaguar (Jaguar-Based)", temperament: "Beta-Class",
+                    region: "Any (genetic variant)", climate: "Any", rarity: "Uncommon",
+                    appearance: "Jet black coat with ghost rosettes visible in certain light. Black-iridescent peacock-type feathers. Gold eyes.",
+                    size: "Males: 6.5-7 ft at shoulder, 380-480 lbs. Females: 5.5-6.5 ft, 270-350 lbs.",
+                    diet: "Same as standard. Excellent night hunting camouflage.",
+                    thrives: "Any Pinnaguar environment. Excel at night work.",
+                    personality: "No behavioral difference—myth of aggression comes from dark coloring hiding displays."
+                },
+                'african_pinnaleo': {
+                    name: "African Pinnaleo", family: "Pinnaleo (Lion-Based)", temperament: "Alpha-Class",
+                    region: "Saffron Wastes", climate: "Hot dry", rarity: "Common",
+                    appearance: "Rich tawny gold solid coat. Males have prominent manes with golden eagle-type feathers. Amber eyes.",
+                    size: "Males: 7-7.5 ft at shoulder, 400-500 lbs. Females: 6-6.5 ft, 280-360 lbs.",
+                    diet: "Desert antelope, oasis fish, large prey.",
+                    thrives: "Open terrain. Common in ceremonial roles. Excel at protection work.",
+                    personality: "Bold and commanding. Natural leaders."
+                },
+                'asiatic_pinnaleo': {
+                    name: "Asiatic Pinnaleo", family: "Pinnaleo (Lion-Based)", temperament: "Beta-Class",
+                    region: "Skyspine foothills", climate: "Temperate", rarity: "Endangered",
+                    appearance: "Slightly paler tawny coat. Males have smaller mane folds. Tan hawk-type feathers. Amber eyes.",
+                    size: "Males: 6.5-7 ft at shoulder, 360-460 lbs. Females: 5.5-6 ft, 260-340 lbs.",
+                    diet: "Mountain foothill prey.",
+                    thrives: "Foothill environments. Limited breeding programs preserve this variety.",
+                    personality: "More reserved than African. Pack-oriented but less aggressive."
+                },
+                'windscar_pinnaleo': {
+                    name: "Windscar Saltfan Pinnaleo", family: "Pinnaleo (Lion-Based)", temperament: "Beta-Class",
+                    region: "Glasscoast", climate: "Maritime", rarity: "Common",
+                    appearance: "Tawny coat with salt-resistant properties. Tan hawk-type feathers. Amber or gold eyes.",
+                    size: "Males: 6.5-7 ft at shoulder, 360-450 lbs. Females: 5.5-6 ft, 260-330 lbs.",
+                    diet: "Sea fish, coastal birds, tidal invertebrates.",
+                    thrives: "Sea cliffs and rocky coastlines. Excel at cliff work and coastal patrol.",
+                    personality: "Adaptable and bold. Edge-dwellers who embrace threshold spaces."
+                },
+                'fjord_pinnaleo': {
+                    name: "Fjord Pinnaleo", family: "Pinnaleo (Lion-Based)", temperament: "Alpha-Class",
+                    region: "Obsidian Fjords", climate: "Cold maritime", rarity: "Uncommon",
+                    appearance: "Darker tawny coat with thick fur. Brown eagle-type feathers. Amber eyes.",
+                    size: "Males: 7-7.5 ft at shoulder, 380-480 lbs. Females: 6-6.5 ft, 270-360 lbs.",
+                    diet: "Arctic fish, seabirds, marine mammals.",
+                    thrives: "Cold fjord environments. Hearthlaw traditions feature them in leadership.",
+                    personality: "Strong leaders adapted to harsh conditions. Pack-oriented and protective."
+                },
+                'white_pinnaleo': {
+                    name: "White Pinnaleo", family: "Pinnaleo (Lion-Based)", temperament: "Omega-Class",
+                    region: "Any (rare variant)", climate: "Any", rarity: "Very Rare",
+                    appearance: "Cream to white solid coat. White peacock-type feathers—elaborate and ceremonial. Blue eyes.",
+                    size: "Males: 6-6.5 ft at shoulder, 320-420 lbs. Females: 5.5-6 ft, 240-320 lbs.",
+                    diet: "Standard Pinnaleo diet.",
+                    thrives: "Ceremonial and sacred roles.",
+                    personality: "Gentle despite impressive appearance. Selected for ceremonial duties."
+                },
+                'oasis_pinnacheetah': {
+                    name: "Oasis-Spotted Pinnacheetah", family: "Pinnacheetah (Cheetah-Based)", temperament: "Beta-Class",
+                    region: "Saffron Wastes", climate: "Hot arid", rarity: "Common (dominant)",
+                    appearance: "Pale gold coat with clear black spots. 'Tear lines' from eyes. Sand-colored hawk-type feathers. Gold eyes. Built lean for speed.",
+                    size: "Males: 6-6.5 ft at shoulder, 300-380 lbs. Females: 5-5.5 ft, 220-280 lbs.",
+                    diet: "Desert antelope, oasis fish. Built for pursuit hunting. Adapted to less water.",
+                    thrives: "Hot, arid environments. Ideal for courier work and desert crossing.",
+                    personality: "Swift and alert. Excellent for scout work and message running."
+                },
+                'king_pinnacheetah': {
+                    name: "King Pinnacheetah", family: "Pinnacheetah (Cheetah-Based)", temperament: "Alpha-Class",
+                    region: "Any (pattern mutation)", climate: "Hot arid", rarity: "Rare",
+                    appearance: "Tan coat with large blotched/merged spots. Mottled eagle-type feathers. Amber eyes. More robust build.",
+                    size: "Males: 6.5-7 ft at shoulder, 330-420 lbs. Females: 5.5-6 ft, 240-310 lbs.",
+                    diet: "Same as standard, capable of slightly larger prey.",
+                    thrives: "Any Pinnacheetah environment. Sought for unusual appearance.",
+                    personality: "More assertive than standard. 'King' reflects both pattern and bolder temperament."
+                },
+                'glass_pinnacheetah': {
+                    name: "Glass Pinnacheetah", family: "Pinnacheetah (Cheetah-Based)", temperament: "Beta-Class",
+                    region: "Glasscoast", climate: "Maritime", rarity: "Uncommon",
+                    appearance: "Pale tan coat with sharp spots. Gray hawk-type feathers. Gold or amber eyes.",
+                    size: "Males: 6-6.5 ft at shoulder, 300-380 lbs. Females: 5-5.5 ft, 220-280 lbs.",
+                    diet: "Coastal prey, cliff-edge hunting.",
+                    thrives: "Coastal cliff environments. Speed translates to cliff-running ability.",
+                    personality: "Quick and confident. Good edge-workers."
+                },
+                'mountain_pinnapuma': {
+                    name: "Mountain Pinnapuma", family: "Pinnapuma (Cougar-Based)", temperament: "Beta-Class",
+                    region: "Skyspine Range", climate: "Cold alpine", rarity: "Common",
+                    appearance: "Tawny brown solid coat. Brown eagle-type feathers. Amber or copper eyes. Medium, athletic build.",
+                    size: "Males: 6.5-7 ft at shoulder, 340-430 lbs. Females: 5.5-6 ft, 240-310 lbs.",
+                    diet: "Mountain prey—deer, sheep, marmots, fish.",
+                    thrives: "Mountain environments. Most adaptable family. 'If there's water and prey, Pinnapumas can live there.'",
+                    personality: "Adaptable and practical. Good all-purpose companions."
+                },
+                'dune_pinnapuma': {
+                    name: "Dune Pinnapuma", family: "Pinnapuma (Cougar-Based)", temperament: "Beta-Class",
+                    region: "Saffron Wastes", climate: "Hot arid", rarity: "Common",
+                    appearance: "Sandy tan solid coat. Sand-colored emu-type feathers. Gold or amber eyes.",
+                    size: "Males: 6-6.5 ft at shoulder, 300-380 lbs. Females: 5-5.5 ft, 220-280 lbs.",
+                    diet: "Desert prey, oasis fish. Efficient hunters.",
+                    thrives: "Desert environments. Heat-adapted with good water efficiency.",
+                    personality: "Patient and enduring. Reliable desert companions."
+                },
+                'florida_pinnapuma': {
+                    name: "Florida-type Pinnapuma", family: "Pinnapuma (Cougar-Based)", temperament: "Omega-Class",
+                    region: "Lanternwater subtropical", climate: "Humid subtropical", rarity: "Uncommon",
+                    appearance: "Warm tan coat with reddish tint. Russet owl-type feathers. Amber eyes.",
+                    size: "Males: 6-6.5 ft at shoulder, 300-380 lbs. Females: 5-5.5 ft, 220-280 lbs.",
+                    diet: "Subtropical prey, marsh game, fish.",
+                    thrives: "Subtropical wetland edges. Good companion variety for humid climates.",
+                    personality: "Gentle and adaptable. Popular for first-time handlers."
+                },
+                'patagonian_pinnapuma': {
+                    name: "Patagonian Pinnapuma", family: "Pinnapuma (Cougar-Based)", temperament: "Beta-Class",
+                    region: "Glasscoast / Obsidian Fjords", climate: "Cold coastal", rarity: "Uncommon",
+                    appearance: "Silver-gray solid coat. Gray hawk-type feathers. Gray or blue eyes.",
+                    size: "Males: 6.5-7 ft at shoulder, 340-430 lbs. Females: 5.5-6 ft, 240-310 lbs.",
+                    diet: "Coastal and cold-climate prey.",
+                    thrives: "Cold coastal environments. Bridges Glasscoast and Fjord varieties.",
+                    personality: "Steady and reliable in challenging conditions."
+                },
+                'pinnapanther': {
+                    name: "Pinnapanther (Melanistic)", family: "Any base (melanistic)", temperament: "Varies",
+                    region: "Any", climate: "Any", rarity: "Uncommon",
+                    appearance: "Jet black coat with ghost markings visible in certain light. Black or iridescent feathers. Gold eyes gleaming from dark fur.",
+                    size: "Varies by base breed.",
+                    diet: "Same as base breed. Excellent night hunting camouflage.",
+                    thrives: "Any environment suited to base breed. Excel at night work.",
+                    personality: "No behavioral difference—myth of aggression comes from dark coloring hiding displays. 'The dark coat hides the warning, not the nature.'"
+                },
+                'pinnaghost': {
+                    name: "Pinnaghost (Leucistic)", family: "Any base (leucistic)", temperament: "Often Omega",
+                    region: "Any", climate: "Any", rarity: "Extremely Rare (200-500 wild)",
+                    appearance: "White or cream coat, pattern faded to whispers. White swan-type feathers. Pale blue or pink-tinged eyes.",
+                    size: "Typically smaller than average.",
+                    diet: "Same as base breed.",
+                    thrives: "Protected environments. High poaching value. Often sacred—ceremonial and companion roles.",
+                    personality: "Tends toward gentle Omega temperament. Requires dedicated protection. 'The ghost walks between worlds.'"
+                },
+                'pinnamarble': {
+                    name: "Pinnamarble", family: "Unique (Marbled)", temperament: "Omega-Class",
+                    region: "Emerald Basin", climate: "Humid", rarity: "Rare",
+                    appearance: "Swirled, flowing patterns unlike regular rosettes or stripes. Owl-type feathers. Various eye colors.",
+                    size: "Males: 6-6.5 ft at shoulder, 300-400 lbs. Females: 5-5.5 ft, 220-280 lbs.",
+                    diet: "Forest prey, similar to Clouded Pinnapards.",
+                    thrives: "Dense forest environments.",
+                    personality: "Gentle and sensitive. Forms deep bonds. Often sought for companion and therapy roles."
+                }
+            };
+
+            // Calculate Phase 1 result
+            const calculatePhase1Result = () => {
+                const familyScores = { pinnapard: 0, pinnatigris: 0, pinnaguar: 0, pinnaleo: 0, pinnacheetah: 0, pinnapuma: 0 };
+                const temperamentScores = { alpha: 0, beta: 0, omega: 0 };
+
+                Object.values(answers).forEach(answer => {
+                    if (answer.temperament) temperamentScores[answer.temperament] += 1;
+                    if (answer.family) familyScores[answer.family] += 1;
+                });
+
+                const temperament = Object.entries(temperamentScores).sort((a, b) => b[1] - a[1])[0][0];
+                const family = Object.entries(familyScores).sort((a, b) => b[1] - a[1])[0][0];
+
+                return {
+                    temperament: temperament.charAt(0).toUpperCase() + temperament.slice(1),
+                    temperamentClass: `${temperament.charAt(0).toUpperCase() + temperament.slice(1)}-Class`,
+                    family,
+                    familyName: { pinnapard: 'Pinnapard', pinnatigris: 'Pinnatigris', pinnaguar: 'Pinnaguar', pinnaleo: 'Pinnaleo', pinnacheetah: 'Pinnacheetah', pinnapuma: 'Pinnapuma' }[family],
+                    familyPattern: { pinnapard: 'rosettes with clear centers', pinnatigris: 'bold vertical stripes', pinnaguar: 'rosettes with filled centers', pinnaleo: 'solid, regal coloring', pinnacheetah: 'swift spots and tear-lines', pinnapuma: 'solid, adaptable coat' }[family]
+                };
+            };
+
+            // Calculate final result
+            const calculateFinalResult = () => {
+                const p1 = phase1Result;
+                let scores = {};
+                
+                Object.entries(pinnagryphs).forEach(([key, data]) => {
+                    scores[key] = 0;
+                    if (data.family.toLowerCase().includes(p1.family)) scores[key] += 50;
+                    if (data.temperament.includes(p1.temperament)) scores[key] += 40;
+                    else if (data.temperament.includes('Beta') && p1.temperament === 'Alpha') scores[key] += 15;
+                    else if (data.temperament.includes('Beta') && p1.temperament === 'Omega') scores[key] += 15;
+                });
+
+                Object.entries(answers).forEach(([qId, answer]) => {
+                    if (typeof answer !== 'object') return;
+                    
+                    Object.entries(pinnagryphs).forEach(([key, data]) => {
+                        if (answer.region) {
+                            if (answer.region === 'skyspine' && data.region.includes('Skyspine')) scores[key] += 25;
+                            if (answer.region === 'emerald' && data.region.includes('Emerald')) scores[key] += 25;
+                            if (answer.region === 'lanternwater' && data.region.includes('Lanternwater')) scores[key] += 25;
+                            if (answer.region === 'glasscoast' && data.region.includes('Glasscoast')) scores[key] += 25;
+                            if (answer.region === 'saffron' && data.region.includes('Saffron')) scores[key] += 25;
+                            if (answer.region === 'obsidian' && (data.region.includes('Obsidian') || data.region.includes('Fjord'))) scores[key] += 25;
+                        }
+                        if (answer.coat && (key.includes(answer.coat) || data.name.toLowerCase().includes(answer.coat))) scores[key] += 30;
+                        if (answer.climate) {
+                            if (answer.climate === 'cold' && data.climate.toLowerCase().includes('cold')) scores[key] += 20;
+                            if (answer.climate === 'humid' && data.climate.toLowerCase().includes('humid')) scores[key] += 20;
+                            if (answer.climate === 'arid' && (data.climate.toLowerCase().includes('arid') || data.climate.toLowerCase().includes('dry'))) scores[key] += 20;
+                            if (answer.climate === 'extreme_cold' && data.climate.toLowerCase().includes('extreme')) scores[key] += 25;
+                        }
+                        if (answer.feathers && data.appearance.toLowerCase().includes(answer.feathers)) scores[key] += 15;
+                        if (answer.eyes && data.appearance.toLowerCase().includes(answer.eyes)) scores[key] += 10;
+                        if (answer.special === 'melanistic' && (key.includes('melanistic') || key.includes('panther'))) scores[key] += 40;
+                        if (answer.special === 'leucistic' && key.includes('ghost')) scores[key] += 40;
+                        if (answer.special === 'marbled' && key.includes('marble')) scores[key] += 40;
+                        if (answer.special === 'none' && !key.includes('ghost') && !key.includes('panther') && !key.includes('marble')) scores[key] += 5;
+                        if (answer.attention === 'high' && data.rarity.includes('Rare')) scores[key] += 15;
+                        if (answer.attention === 'blend' && data.rarity.includes('Common')) scores[key] += 15;
+                    });
+                });
+
+                let maxScore = 0;
+                let bestMatch = 'snow_pinnapard';
+                Object.entries(scores).forEach(([key, score]) => {
+                    if (score > maxScore) { maxScore = score; bestMatch = key; }
+                });
+
+                return { key: bestMatch, ...pinnagryphs[bestMatch] };
+            };
+
+            const handleAnswer = (value) => {
+                setFadeIn(false);
+                setTimeout(() => {
+                    const newAnswers = { ...answers, [getCurrentQuestions()[currentQuestion].id]: value };
+                    setAnswers(newAnswers);
+
+                    const questions = getCurrentQuestions();
+                    if (currentQuestion < questions.length - 1) {
+                        setCurrentQuestion(currentQuestion + 1);
+                    } else if (phase === 'phase1') {
+                        const result = calculatePhase1Result();
+                        setPhase1Result(result);
+                        setPhase('reveal');
+                        setCurrentQuestion(0);
+                    } else if (phase === 'phase2') {
+                        const result = calculateFinalResult();
+                        setFinalResult(result);
+                        setPhase('result');
+                    }
+                    setFadeIn(true);
+                }, 200);
+            };
+
+            const getCurrentQuestions = () => {
+                if (phase === 'phase1') return phase1Questions;
+                if (phase === 'phase2') return getPhase2Questions(phase1Result.family, phase1Result.temperament.toLowerCase());
+                return [];
+            };
+
+            const startQuiz = () => { setFadeIn(false); setTimeout(() => { setPhase('phase1'); setFadeIn(true); }, 200); };
+            const continueToPhase2 = () => { setFadeIn(false); setTimeout(() => { setPhase('phase2'); setCurrentQuestion(0); setFadeIn(true); }, 200); };
+            const restartQuiz = () => { setFadeIn(false); setTimeout(() => { setPhase('intro'); setCurrentQuestion(0); setAnswers({}); setPhase1Result(null); setFinalResult(null); setFadeIn(true); }, 200); };
+
+            const progress = phase === 'phase1' ? (currentQuestion / phase1Questions.length) * 50 : phase === 'phase2' ? 50 + (currentQuestion / getPhase2Questions(phase1Result?.family, phase1Result?.temperament?.toLowerCase()).length) * 50 : 0;
+
+            // INTRO SCREEN
+            if (phase === 'intro') {
+                return (
+                    <div className="min-h-screen bg-gradient-to-b from-slate-950 via-blue-950 to-slate-950 relative overflow-hidden">
+                        <div className="absolute inset-0">
+                            {[...Array(60)].map((_, i) => (
+                                <div key={i} className="absolute w-1 h-1 bg-white rounded-full animate-pulse"
+                                    style={{ top: `${Math.random() * 50}%`, left: `${Math.random() * 100}%`, animationDelay: `${Math.random() * 3}s`, opacity: Math.random() * 0.7 + 0.3 }} />
+                            ))}
+                        </div>
+                        <div className="absolute bottom-0 left-0 w-full h-48 bg-gradient-to-t from-cyan-900/30 to-transparent" />
+
+                        <div className={`relative z-10 min-h-screen flex flex-col items-center justify-center p-6 transition-opacity duration-500 ${fadeIn ? 'opacity-100' : 'opacity-0'}`}>
+                            <div className="absolute top-8 left-8 w-20 h-20 border-l-2 border-t-2 border-amber-500/40" />
+                            <div className="absolute top-8 right-8 w-20 h-20 border-r-2 border-t-2 border-amber-500/40" />
+                            <div className="absolute bottom-8 left-8 w-20 h-20 border-l-2 border-b-2 border-amber-500/40" />
+                            <div className="absolute bottom-8 right-8 w-20 h-20 border-r-2 border-b-2 border-amber-500/40" />
+
+                            <div className="text-center max-w-2xl">
+                                <div className="mb-8 relative">
+                                    <div className="w-28 h-28 mx-auto rounded-full bg-gradient-to-br from-amber-500 via-orange-500 to-amber-600 flex items-center justify-center shadow-lg shadow-amber-500/30">
+                                        <span className="text-6xl">🐾</span>
+                                    </div>
+                                    <div className="absolute -inset-4 rounded-full border border-amber-500/30 animate-pulse" />
+                                    <div className="absolute -inset-8 rounded-full border border-cyan-500/20" />
+                                </div>
+
+                                <h1 className="text-4xl md:text-6xl font-bold mb-3 bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-300 bg-clip-text text-transparent">
+                                    Find Your Soul Tie
+                                </h1>
+                                
+                                <p className="text-xl text-cyan-300 mb-2 font-light tracking-wide">A Journey Through the Six Realms</p>
+                                <div className="w-40 h-0.5 mx-auto bg-gradient-to-r from-transparent via-amber-500 to-transparent mb-8" />
+                                
+                                <p className="text-blue-200 mb-6 leading-relaxed max-w-lg mx-auto">
+                                    In the world of Vaeloris, the Soul Tie binds human and Pinnagryph in a bond that transforms both forever. 
+                                    This journey will reveal the companion who awaits you.
+                                </p>
+
+                                <div className="bg-slate-900/60 backdrop-blur-sm rounded-xl p-6 mb-8 border border-cyan-800/30 text-left">
+                                    <p className="text-amber-400 font-semibold mb-3 text-center">The Path Before You</p>
+                                    <div className="space-y-2 text-sm text-cyan-100">
+                                        <p><span className="text-amber-400">✦ Phase One:</span> Ten questions to discover your temperament and breed family</p>
+                                        <p><span className="text-amber-400">✦ The Reveal:</span> The Soul Tie forms—you meet your brown-fuzzed cub</p>
+                                        <p><span className="text-amber-400">✦ Phase Two:</span> Ten questions as the pattern emerges from cub-fuzz</p>
+                                        <p><span className="text-amber-400">✦ Your Bond-Mate:</span> The full revelation of who chose you</p>
+                                    </div>
+                                </div>
+
+                                <button onClick={startQuiz}
+                                    className="px-12 py-4 bg-gradient-to-r from-amber-600 via-orange-500 to-amber-600 hover:from-amber-500 hover:via-orange-400 hover:to-amber-500 text-white font-bold text-lg rounded-lg transition-all duration-300 shadow-lg shadow-amber-500/30 hover:shadow-amber-500/50 hover:scale-105">
+                                    Begin the Journey
+                                </button>
+
+                                <p className="text-slate-500 text-xs mt-8 italic">"The bond chooses the pair. The work keeps them alive."</p>
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            // REVEAL SCREEN
+            if (phase === 'reveal' && phase1Result) {
+                return (
+                    <div className="min-h-screen bg-gradient-to-b from-slate-950 via-blue-950 to-slate-950 relative overflow-hidden">
+                        <div className="absolute inset-0">
+                            <div className="absolute top-1/3 left-1/2 w-96 h-96 bg-amber-500/20 rounded-full blur-3xl transform -translate-x-1/2" />
+                            <div className="absolute bottom-1/3 left-1/2 w-64 h-64 bg-cyan-500/20 rounded-full blur-3xl transform -translate-x-1/2" />
+                        </div>
+
+                        <div className={`relative z-10 min-h-screen flex flex-col items-center justify-center p-6 transition-opacity duration-500 ${fadeIn ? 'opacity-100' : 'opacity-0'}`}>
+                            <div className="max-w-2xl text-center">
+                                <div className="mb-8">
+                                    <div className="w-32 h-32 mx-auto rounded-full bg-gradient-to-br from-amber-600/80 to-orange-700/80 flex items-center justify-center shadow-2xl shadow-amber-500/40 animate-pulse">
+                                        <span className="text-7xl">✨</span>
+                                    </div>
+                                </div>
+
+                                <h2 className="text-2xl md:text-4xl font-bold text-amber-300 mb-6">The Soul Tie Forms</h2>
+
+                                <div className="bg-slate-900/80 backdrop-blur-md rounded-xl p-8 border border-amber-500/30 mb-8">
+                                    <p className="text-blue-200 leading-relaxed mb-6 italic">
+                                        Something shifts in your chest—a warmth, a presence that wasn't there before. Across the ceremony space, 
+                                        a brown-fuzzed cub lifts its head, and your eyes meet. You know, with absolute certainty, that this one is yours.
+                                    </p>
+
+                                    <div className="w-24 h-0.5 mx-auto bg-gradient-to-r from-transparent via-amber-500 to-transparent mb-6" />
+
+                                    <p className="text-cyan-300 mb-4">Your bond-mate is:</p>
+                                    
+                                    <div className="bg-slate-800/60 rounded-lg p-6 border border-cyan-700/30">
+                                        <h3 className="text-3xl font-bold text-amber-400 mb-2">
+                                            {phase1Result.temperamentClass} {phase1Result.familyName}
+                                        </h3>
+                                        <p className="text-slate-300">
+                                            A soul with <span className="text-cyan-300">{phase1Result.familyPattern}</span>
+                                        </p>
+                                    </div>
+
+                                    <p className="text-blue-200 mt-6 text-sm leading-relaxed">
+                                        The cub is still young—solid brown with soft, non-waterproof down. 
+                                        In the weeks to come, the pattern will emerge. Let us discover what your {phase1Result.familyName} will become...
+                                    </p>
+                                </div>
+
+                                <button onClick={continueToPhase2}
+                                    className="px-10 py-4 bg-gradient-to-r from-cyan-700 via-blue-600 to-cyan-700 hover:from-cyan-600 hover:via-blue-500 hover:to-cyan-600 text-white font-bold text-lg rounded-lg transition-all duration-300 shadow-lg">
+                                    Watch the Pattern Emerge
+                                </button>
+
+                                <p className="text-slate-500 text-xs mt-6 italic">"All cubs are born brown. Bond to the soul, not the spots."</p>
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            // FINAL RESULT SCREEN
+            if (phase === 'result' && finalResult) {
+                return (
+                    <div className="min-h-screen bg-gradient-to-b from-slate-950 via-blue-950 to-slate-950 relative overflow-hidden">
+                        <div className="absolute inset-0 opacity-20">
+                            <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-amber-500 rounded-full blur-3xl" />
+                            <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-cyan-500 rounded-full blur-3xl" />
+                        </div>
+
+                        <div className={`relative z-10 p-4 md:p-8 transition-opacity duration-500 ${fadeIn ? 'opacity-100' : 'opacity-0'}`}>
+                            <div className="max-w-4xl mx-auto">
+                                <div className="text-center mb-6">
+                                    <p className="text-cyan-400 text-sm uppercase tracking-widest mb-2">The Pattern Has Emerged</p>
+                                    <h1 className="text-3xl md:text-5xl font-bold bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-300 bg-clip-text text-transparent">
+                                        {finalResult.name}
+                                    </h1>
+                                </div>
+
+                                <div className="bg-gradient-to-br from-slate-900/95 to-blue-950/95 backdrop-blur-md rounded-2xl shadow-2xl border border-amber-500/30 overflow-hidden">
+                                    <div className="bg-gradient-to-r from-amber-700 via-orange-600 to-amber-700 p-4 text-center">
+                                        <p className="text-amber-100 text-sm">{finalResult.family}</p>
+                                        <div className="flex justify-center gap-3 mt-2 flex-wrap">
+                                            <span className="px-3 py-1 bg-black/30 rounded-full text-xs text-white">{finalResult.temperament}</span>
+                                            <span className="px-3 py-1 bg-black/30 rounded-full text-xs text-white">{finalResult.region}</span>
+                                            <span className="px-3 py-1 bg-black/30 rounded-full text-xs text-white">{finalResult.rarity}</span>
+                                        </div>
+                                    </div>
+
+                                    <div className="p-6 md:p-8">
+                                        <div className="grid md:grid-cols-2 gap-6">
+                                            <div className="space-y-5">
+                                                <div>
+                                                    <h3 className="flex items-center gap-2 text-amber-400 font-semibold mb-2"><span>✨</span> Appearance</h3>
+                                                    <p className="text-slate-300 text-sm leading-relaxed">{finalResult.appearance}</p>
+                                                </div>
+                                                <div>
+                                                    <h3 className="flex items-center gap-2 text-amber-400 font-semibold mb-2"><span>📏</span> Size</h3>
+                                                    <p className="text-slate-300 text-sm">{finalResult.size}</p>
+                                                </div>
+                                                <div>
+                                                    <h3 className="flex items-center gap-2 text-amber-400 font-semibold mb-2"><span>🎯</span> Diet & Hunting</h3>
+                                                    <p className="text-slate-300 text-sm leading-relaxed">{finalResult.diet}</p>
+                                                </div>
+                                            </div>
+                                            <div className="space-y-5">
+                                                <div>
+                                                    <h3 className="flex items-center gap-2 text-amber-400 font-semibold mb-2"><span>🏔️</span> Where They Thrive</h3>
+                                                    <p className="text-slate-300 text-sm leading-relaxed">{finalResult.thrives}</p>
+                                                </div>
+                                                <div>
+                                                    <h3 className="flex items-center gap-2 text-amber-400 font-semibold mb-2"><span>💎</span> Personality</h3>
+                                                    <p className="text-slate-300 text-sm leading-relaxed">{finalResult.personality}</p>
+                                                </div>
+                                                <div className="bg-slate-800/50 rounded-lg p-4 border border-cyan-800/30">
+                                                    <div className="grid grid-cols-2 gap-3 text-center">
+                                                        <div>
+                                                            <p className="text-cyan-400 text-xs uppercase tracking-wider mb-1">Climate</p>
+                                                            <p className="text-white font-medium text-sm">{finalResult.climate}</p>
+                                                        </div>
+                                                        <div>
+                                                            <p className="text-cyan-400 text-xs uppercase tracking-wider mb-1">Rarity</p>
+                                                            <p className="text-white font-medium text-sm">{finalResult.rarity}</p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div className="mt-8 pt-6 border-t border-amber-500/20">
+                                            <p className="text-center text-cyan-300 italic text-sm mb-6">"The bond chooses the pair. The work keeps them alive."</p>
+                                            <button onClick={restartQuiz}
+                                                className="w-full py-4 bg-gradient-to-r from-cyan-700 via-blue-600 to-cyan-700 hover:from-cyan-600 hover:via-blue-500 hover:to-cyan-600 text-white font-semibold rounded-lg transition-all duration-300 shadow-lg">
+                                                Begin Another Journey
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <p className="text-center text-slate-500 text-xs mt-6">From The Bonded Path: A Complete Guide to Pinnagryphs & the Six Realms of Vaeloris</p>
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            // QUESTION SCREEN
+            const questions = getCurrentQuestions();
+            const currentQ = questions[currentQuestion];
+
+            return (
+                <div className="min-h-screen bg-gradient-to-b from-slate-950 via-blue-950 to-slate-950 relative overflow-hidden">
+                    <div className="absolute inset-0 opacity-10">
+                        <div className="absolute top-0 left-1/2 w-96 h-96 bg-cyan-500 rounded-full blur-3xl transform -translate-x-1/2" />
+                    </div>
+
+                    <div className={`relative z-10 p-4 md:p-8 transition-opacity duration-300 ${fadeIn ? 'opacity-100' : 'opacity-0'}`}>
+                        <div className="max-w-2xl mx-auto">
+                            <div className="text-center mb-4">
+                                <p className="text-amber-400 text-xs uppercase tracking-widest mb-1">
+                                    {phase === 'phase1' ? 'Phase One: The Soul Tie Forms' : 'Phase Two: The Pattern Emerges'}
+                                </p>
+                                {phase === 'phase2' && phase1Result && (
+                                    <p className="text-cyan-400 text-xs">Your {phase1Result.temperamentClass} {phase1Result.familyName} awaits</p>
+                                )}
+                                <div className="w-16 h-0.5 mx-auto bg-gradient-to-r from-transparent via-amber-500 to-transparent mt-2" />
+                            </div>
+
+                            <div className="mb-6">
+                                <div className="flex justify-between text-xs text-slate-400 mb-2">
+                                    <span>Question {phase === 'phase1' ? currentQuestion + 1 : currentQuestion + 11} of 20</span>
+                                    <span>{Math.round(progress)}%</span>
+                                </div>
+                                <div className="h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                                    <div className="h-full bg-gradient-to-r from-amber-500 via-orange-500 to-amber-500 transition-all duration-500 ease-out rounded-full"
+                                        style={{ width: `${progress}%` }} />
+                                </div>
+                            </div>
+
+                            <div className="bg-gradient-to-br from-slate-900/90 to-blue-950/90 backdrop-blur-md rounded-2xl shadow-2xl border border-cyan-800/30 p-6 md:p-8">
+                                <div className="text-center mb-6">
+                                    <h2 className="text-lg md:text-xl text-white font-semibold mb-2 leading-relaxed">{currentQ.question}</h2>
+                                    <p className="text-cyan-400 text-sm italic">{currentQ.subtitle}</p>
+                                </div>
+                                
+                                <div className="space-y-3">
+                                    {currentQ.options.map((option, index) => (
+                                        <button key={index} onClick={() => handleAnswer(option.value)}
+                                            className="w-full p-4 text-left bg-slate-800/50 hover:bg-amber-900/40 border border-slate-700/50 hover:border-amber-500/50 rounded-xl text-slate-200 hover:text-white transition-all duration-300 group">
+                                            <span className="flex items-start gap-4">
+                                                <span className="w-10 h-10 flex-shrink-0 flex items-center justify-center rounded-full bg-slate-700/50 group-hover:bg-amber-600/50 text-xl transition-colors">
+                                                    {option.icon}
+                                                </span>
+                                                <span className="flex-1 text-sm leading-relaxed pt-1">{option.text}</span>
+                                            </span>
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <p className="text-center text-slate-500 text-xs mt-6 italic">
+                                {phase === 'phase1' ? "Four eyes see further than two—especially when two see in the dark." : "All cubs are born brown. The pattern emerges in time."}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<PinnagryphQuiz />);
+    </script>
+</body>
+</html>
